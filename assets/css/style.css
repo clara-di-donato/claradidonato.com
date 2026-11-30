@@ -299,10 +299,11 @@ figcaption, .caption {
 .home-photo .curve path { fill: var(--paper); }
 
 .intro { padding: var(--space) 0; }
-.intro-side { grid-column: 3 / 9; }
-.intro-side .portrait { max-height: 210px; width: auto; margin-top: 28px; mix-blend-mode: multiply; } /* hides the drawing's white background */
+/* The drawing sits right next to the text, so portrait + text read as one centred block */
+.intro-side { grid-column: 4 / 9; display: flex; justify-content: flex-end; align-items: flex-start; }
+.intro-side .portrait { max-height: 250px; width: auto; margin-top: 4px; mix-blend-mode: multiply; } /* hides the drawing's white background */
 .hero .doodle { mix-blend-mode: multiply; }
-.intro-text { grid-column: 11 / 22; }
+.intro-text { grid-column: 10 / 21; }
 .intro-text .title { margin-bottom: 34px; }
 .intro-text .lead { margin-bottom: 1.1em; }
 .intro-text .btn { margin-top: 30px; }
@@ -600,6 +601,7 @@ figcaption, .caption {
   .section-head .btn, .footer-cta .btn { justify-self: start; }
 
   .hero .doodle { width: 92px; }
+  .intro-side { justify-content: flex-start; }
   .intro-side .portrait { max-height: 150px; margin: 0 0 40px; }
   /* Phones: cards stay staggered (alternating widths and sides) instead of one full-width column */
   .cards { row-gap: 72px; }
