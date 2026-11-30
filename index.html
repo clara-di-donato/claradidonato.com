@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://www.claradidonato.com/assets/img/ristrutturazione-interni.jpg">
   <link rel="icon" type="image/png" href="assets/img/casetta.png">
   <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body>
   <a class="skip-link" href="#main">Vai al contenuto</a>
@@ -33,20 +33,40 @@
 
   <main id="main">
 
-    <!-- 1. Opening screen -->
+    <!-- 1. Opening screen: the house sketch, alone. It comes alive once when the page opens (main.js):
+         the door opens, the man and the dog walk out to the left and stop where they are in the drawing,
+         then walk on and fade out at the left; a few seconds later they come back and go into the house.
+         The smoke and the tree crown sway all the time (style.css).
+         The layers in assets/img/casetta/ are cut from casetta.png by _strumenti/casetta-livelli.py;
+         at rest (and without JavaScript) they give back exactly the original drawing. -->
     <section class="section hero">
-      <div class="grid">
-        <div class="hero-text">
-          <p class="label">architetto · designer d’interni · roma</p>
-          <h1 class="display">interni pensati<br>per chi li vive.</h1>
-          <p class="lead">Progettazione di interni, visualizzazione 3D e arredo su misura: dalla definizione dei bisogni alla progettazione esecutiva.</p>
-          <div class="actions">
-            <a class="btn" href="progetti/">guarda i progetti</a>
-            <a class="btn" href="contatti/">scrivimi</a>
-          </div>
-        </div>
-      </div>
-      <img class="doodle" src="assets/img/casetta.png" alt="" width="460" height="392">
+      <svg class="casetta" viewBox="0 0 460 392" role="img" aria-labelledby="casetta-titolo">
+        <title id="casetta-titolo">Disegno di una casetta con il camino acceso: un uomo esce con il cane</title>
+        <defs>
+          <!-- they disappear behind the door's right jamb ... -->
+          <clipPath id="casetta-porta"><rect x="0" y="0" width="428" height="392"/></clipPath>
+          <!-- ... and fade out (or in) at the left end of the ground line -->
+          <linearGradient id="casetta-sfumatura" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="70" y2="0">
+            <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <mask id="casetta-bordo" maskUnits="userSpaceOnUse" x="0" y="0" width="460" height="392">
+            <rect x="0" y="0" width="460" height="392" fill="url(#casetta-sfumatura)"/>
+          </mask>
+        </defs>
+        <image href="assets/img/casetta/scena.png" x="8" y="184" width="443" height="187"/>
+        <g class="c-chioma"><image href="assets/img/casetta/albero-chioma.png" x="190" y="201" width="125" height="118"/></g>
+        <g class="c-fumo"><image href="assets/img/casetta/fumo.png" x="234" y="16" width="126" height="179"/></g>
+        <image class="c-anta" href="assets/img/casetta/anta.png" x="404" y="288" width="34" height="72"/>
+        <g clip-path="url(#casetta-porta)" mask="url(#casetta-bordo)">
+          <g class="c-gruppo">
+            <image href="assets/img/casetta/cane.png" x="79" y="323" width="64" height="19"/>
+            <g class="c-zampe"><image href="assets/img/casetta/cane-zampe.png" x="86" y="338" width="43" height="27"/></g>
+            <!-- The man: 7 walking poses one under the other (every 82 px); main.js shows one at a time -->
+            <svg class="c-omino" x="126" y="286" width="54" height="78" viewBox="0 0 54 78"><image href="assets/img/casetta/omino-passi.png" width="54" height="574"/></svg>
+          </g>
+        </g>
+      </svg>
+      <h1 class="label hero-claim"><span class="visually-hidden">Clara Di Donato, </span>architetto · designer d’interni · roma</h1>
     </section>
 
     <!-- 2. Big interior photo (zooms in slightly as you scroll) -->
@@ -183,6 +203,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=7"></script>
+  <script src="assets/js/main.js?v=8"></script>
 </body>
 </html>

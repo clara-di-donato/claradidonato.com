@@ -260,19 +260,37 @@ figcaption, .caption {
 
 /* ---------- Home ---------- */
 
+/* Opening screen: almost empty, just the small house sketch and one line below it */
 .hero {
   min-height: 100svh;
-  display: grid;
-  align-content: end;
-  padding: calc(var(--header-h) + 60px) 0 clamp(80px, 13vh, 150px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vh, 32px);
+  padding: calc(var(--header-h) + 20px) var(--margin) clamp(40px, 8vh, 90px);
+  text-align: center;
 }
-.hero-text { grid-column: 1 / 18; }
-.hero .lead { max-width: 36ch; margin-top: 32px; }
-.hero .doodle {
-  position: absolute;
-  right: 5.2vw;
-  bottom: 22px;
-  width: clamp(96px, 11.5vw, 180px);
+.hero-claim { margin: 0; }
+.casetta { display: block; width: clamp(150px, 15vw, 220px); height: auto; }
+/* The smoke sways slowly from the chimney and the tree crown bends a little with it, as if in the same
+   breeze (the crown a second behind), forever; the walk (main.js) plays only once.
+   Origins are in the drawing's units: the chimney mouth, and the point where the trunk leaves the crown. */
+.casetta .c-fumo,
+.casetta .c-chioma { transform-box: view-box; animation: 7s ease-in-out infinite alternate; }
+.casetta .c-fumo { transform-origin: 350px 192px; animation-name: fumo; }
+.casetta .c-chioma { transform-origin: 247px 317px; animation-name: chioma; animation-delay: -13s; }
+/* the smoke turns on the chimney and also bends (the skew moves the top more than the bottom) */
+@keyframes fumo {
+  from { transform: rotate(-5deg) skewX(4deg) scale(.97); }
+  to   { transform: rotate(5deg) skewX(-4deg) scale(1.05); }
+}
+@keyframes chioma {
+  from { transform: skewX(2.2deg); }
+  to   { transform: skewX(-2.2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .casetta .c-fumo, .casetta .c-chioma { animation: none; }
 }
 
 .home-photo {
@@ -302,7 +320,6 @@ figcaption, .caption {
 /* The drawing sits right next to the text, so portrait + text read as one centred block */
 .intro-side { grid-column: 4 / 9; display: flex; justify-content: flex-end; align-items: flex-start; }
 .intro-side .portrait { max-height: 250px; width: auto; margin-top: 4px; mix-blend-mode: multiply; } /* hides the drawing's white background */
-.hero .doodle { mix-blend-mode: multiply; }
 .intro-text { grid-column: 10 / 21; }
 .intro-text .title { margin-bottom: 34px; }
 .intro-text .lead { margin-bottom: 1.1em; }
@@ -553,7 +570,6 @@ figcaption, .caption {
 /* ---------- Tablet & phone ---------- */
 
 @media (max-width: 1000px) {
-  .hero-text { grid-column: 1 / 22; }
   .intro-side { grid-column: 1 / 7; }
   .intro-text { grid-column: 8 / 25; }
   .feature-text { grid-column: 1 / 25; margin-bottom: 48px; }
@@ -600,7 +616,7 @@ figcaption, .caption {
   .grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .section-head .btn, .footer-cta .btn { justify-self: start; }
 
-  .hero .doodle { width: 92px; }
+  .casetta { width: 150px; }
   .intro-side { justify-content: flex-start; }
   .intro-side .portrait { max-height: 150px; margin: 0 0 40px; }
   /* Phones: cards stay staggered (alternating widths and sides) instead of one full-width column */

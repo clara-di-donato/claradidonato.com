@@ -200,3 +200,102 @@ document.querySelectorAll('.carousel').forEach(function (carousel) {
   }, { rootMargin: '0px 0px -8% 0px' });
   items.forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
 })();
+
+// Home: the house sketch comes alive once, as a little story:
+//  1. the door opens, the dog and then the man come out and walk to the left, step by step, and stop
+//     exactly where they are in the original drawing (the door closes behind them);
+//  2. after a moment they walk on and fade out at the left end of the ground line;
+//  3. a few seconds later they come back from the left (now facing right) and go into the house.
+// The smoke and the tree crown keep swaying all the time (style.css).
+// Without JavaScript, or for people who prefer reduced motion, the drawing just stays still.
+(function () {
+  var svg = document.querySelector('.casetta');
+  if (!svg || !window.requestAnimationFrame) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function part(name) { return svg.querySelector('.c-' + name); }
+  var group = part('gruppo'), man = part('omino'), paws = part('zampe'), leaf = part('anta');
+
+  // Positions are how far the man and the dog are shifted from where they stand in the drawing
+  // (in the drawing's own units, 460 x 392); times are in milliseconds.
+  var HOME = 350;       // shifted this far right they are inside the house (hidden behind the door jamb)
+  var AWAY = -190;      // shifted this far left they have faded out completely
+  var STEP = 35;        // length of one step of the man: calm, 10 steps from the door to his place
+  var DOG_STEP = 350 / 24; // the dog trots: its legs go back and forth more than twice as often
+  var POSES = 7;        // the man's poses in omino-passi.png, from legs together (0) to wide open (6)
+  var POSE_H = 78, POSE_PITCH = 82, POSE_W = 54;
+  var PAWS = 14;        // how far the dog's legs sway, in degrees
+  var HINGE = 430;      // the door hinge (right jamb)
+  var PAUSE = 500;      // after the page has loaded, wait this long before starting
+  var DOOR = 600;       // the door takes this long to open or close
+  var MIRROR = 260;     // coming back they face the other way: mirrored around x = 130
+  // The story, one part after the other: [what happens, how long]
+  var STORY = [
+    ['wait', 450],      // the door starts to open
+    ['out', 7000],      // from the house to their place in the drawing (slows down to a stop)
+    ['stop', 1300],     // a moment, still: exactly the original drawing
+    ['leave', 3600],    // they walk on to the left and fade out
+    ['gone', 4000],     // only the house, the smoke and the tree
+    ['back', 9300]      // they come back from the left and go into the house
+  ];
+
+  function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(2 - 2 * p, 2) / 2; }
+  // share of the way walked at time p (0 … 1): speeds up for the first `a` part, slows down for the last `b`
+  function walked(p, a, b) {
+    var v = 1 / (1 - a / 2 - b / 2);
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    if (p < a) return v * p * p / (2 * a);
+    if (p < 1 - b || !b) return v * (a / 2 + p - a);
+    return 1 - v * (1 - p) * (1 - p) / (2 * b);
+  }
+  function pose(x, walkedSoFar, mirrored) {
+    // the man's legs open and close once per step: show the matching pose of the strip
+    var open = Math.abs(Math.sin(Math.PI * walkedSoFar / STEP));
+    man.setAttribute('viewBox', '0 ' + Math.round(open * (POSES - 1)) * POSE_PITCH + ' ' + POSE_W + ' ' + POSE_H);
+    paws.setAttribute('transform', 'translate(0 340) skewX(' + (PAWS * Math.sin(2 * Math.PI * walkedSoFar / DOG_STEP)).toFixed(2) + ') translate(0 -340)');
+    group.setAttribute('transform', 'translate(' + x.toFixed(2) + ' 0)' + (mirrored ? ' translate(' + MIRROR + ' 0) scale(-1 1)' : ''));
+  }
+  // where they are at time t: [shift, distance walked so far, mirrored?, part of the story]
+  function where(t) {
+    for (var i = 0, start = 0; i < STORY.length; start += STORY[i][1], i++) {
+      var p = (t - start) / STORY[i][1];
+      if (p > 1) continue;
+      switch (STORY[i][0]) {
+        case 'wait': return [HOME, 0, false, 'out'];
+        case 'out': var x = HOME * (1 - walked(p, .08, .2)); return [x, HOME - x, false, 'out'];
+        case 'stop': return [0, HOME, false, 'stop'];
+        case 'leave': x = AWAY * walked(p, .15, 0); return [x, HOME - x, false, 'leave'];
+        case 'gone': return [AWAY, HOME - AWAY, false, 'gone'];
+        case 'back': x = AWAY + (HOME - AWAY) * p; return [x, HOME - AWAY + x - AWAY, true, 'back'];
+      }
+    }
+    return null; // the end: they are home
+  }
+
+  // The door eases towards open or closed, starting from wherever it is
+  var doorFrom = 0, doorTo = 0, doorSince = 0;
+  function door(t, wantOpen) {
+    var target = wantOpen ? 1 : 0;
+    var now = doorFrom + (doorTo - doorFrom) * Math.min(1, (t - doorSince) / DOOR);
+    if (target !== doorTo) { doorFrom = now; doorTo = target; doorSince = t; }
+    var k = ease(doorFrom + (doorTo - doorFrom) * Math.min(1, (t - doorSince) / DOOR));
+    leaf.setAttribute('transform', 'translate(' + HINGE + ' 0) scale(' + (1 - 1.45 * k).toFixed(3) + ' 1) translate(' + -HINGE + ' 0)');
+    return k > 0 && t - doorSince < DOOR; // still moving
+  }
+
+  pose(HOME, 0, false); // hidden inside the house until the pictures have loaded
+  var t = 0, last = null;
+  function frame(now) {
+    if (last !== null) t += Math.min(now - last, 50); // a tab in the background just pauses the story
+    last = now;
+    var w = where(t);
+    if (w) pose(w[0], w[1], w[2]);
+    // open while they come out (until they are well past the door) and while they walk in
+    var open = w && ((w[3] === 'out' && w[0] > 215) || (w[3] === 'back' && w[0] > 155));
+    var moving = door(t, open);
+    if (w || moving) requestAnimationFrame(frame);
+  }
+  function start() { setTimeout(function () { requestAnimationFrame(frame); }, PAUSE); }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
