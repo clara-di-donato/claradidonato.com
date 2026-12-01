@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://www.claradidonato.com/assets/img/ristrutturazione-interni.jpg">
   <link rel="icon" type="image/png" href="assets/img/casetta.png">
   <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
 </head>
 <body>
   <a class="skip-link" href="#main">Vai al contenuto</a>
@@ -34,8 +34,11 @@
   <main id="main">
 
     <!-- 1. Opening screen: the house sketch, alone. It comes alive once when the page opens (main.js):
-         the door opens, the man and the dog walk out to the left and stop where they are in the drawing,
-         then walk on and fade out at the left; a few seconds later they come back and go into the house.
+         the door opens, the man and the dog walk out to the left and stop where they are in the drawing
+         (two birds fly across the sky and the man looks up at them, the dog sniffs the ground), then walk on
+         and fade out at the left; a single bird comes from the right, rests on a branch of the tree and
+         flies off to the left; a gust of wind bends the smoke and the tree and blows a few leaves off; then the man and
+         the dog come back and go into the house.
          The smoke and the tree crown sway all the time (style.css).
          The layers in assets/img/casetta/ are cut from casetta.png by _strumenti/casetta-livelli.py;
          at rest (and without JavaScript) they give back exactly the original drawing. -->
@@ -52,17 +55,42 @@
           <mask id="casetta-bordo" maskUnits="userSpaceOnUse" x="0" y="0" width="460" height="392">
             <rect x="0" y="0" width="460" height="392" fill="url(#casetta-sfumatura)"/>
           </mask>
+          <!-- the birds fade in at the left edge of the drawing and fade out at the right edge -->
+          <linearGradient id="casetta-bordi" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="460" y2="0">
+            <stop offset="0" stop-color="#000"/><stop offset=".13" stop-color="#fff"/>
+            <stop offset=".87" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+          </linearGradient>
+          <mask id="casetta-cielo" maskUnits="userSpaceOnUse" x="0" y="0" width="460" height="392">
+            <rect x="0" y="0" width="460" height="392" fill="url(#casetta-bordi)"/>
+          </mask>
         </defs>
         <image href="assets/img/casetta/scena.png" x="8" y="184" width="443" height="187"/>
-        <g class="c-chioma"><image href="assets/img/casetta/albero-chioma.png" x="190" y="201" width="125" height="118"/></g>
-        <g class="c-fumo"><image href="assets/img/casetta/fumo.png" x="234" y="16" width="126" height="179"/></g>
+        <g class="c-chioma"><g class="c-raffica"><image href="assets/img/casetta/albero-chioma.png" x="190" y="201" width="125" height="118"/></g></g>
+        <g class="c-fumo"><g class="c-soffio"><image href="assets/img/casetta/fumo.png" x="234" y="16" width="126" height="179"/></g></g>
+        <!-- Birds, drawn by main.js like the sketch's pen lines (they wait off to the left).
+             Two cross the sky; the single one lands on a branch, so it sways with the tree crown. -->
+        <g class="c-uccelli" mask="url(#casetta-cielo)" fill="#000" stroke="#000" stroke-width=".5" stroke-linejoin="round">
+          <path class="c-uccello" d="M0 0" transform="translate(-80 0)"/>
+          <path class="c-uccello" d="M0 0" transform="translate(-80 0)"/>
+          <g class="c-chioma"><path class="c-uccello-solo" d="M0 0" transform="translate(-80 0)"/></g>
+        </g>
+        <!-- Leaves blown off the tree by a gust of wind (main.js draws and moves them) -->
+        <g class="c-foglie" fill="#000" stroke="#000" stroke-width=".4" stroke-linejoin="round">
+          <path class="c-foglia" d="M0 0" opacity="0"/>
+          <path class="c-foglia" d="M0 0" opacity="0"/>
+          <path class="c-foglia" d="M0 0" opacity="0"/>
+          <path class="c-foglia" d="M0 0" opacity="0"/>
+          <path class="c-foglia" d="M0 0" opacity="0"/>
+        </g>
         <image class="c-anta" href="assets/img/casetta/anta.png" x="404" y="288" width="34" height="72"/>
         <g clip-path="url(#casetta-porta)" mask="url(#casetta-bordo)">
           <g class="c-gruppo">
-            <image href="assets/img/casetta/cane.png" x="79" y="323" width="64" height="19"/>
+            <!-- The dog: 7 poses one under the other (every 48 px), from head up (0) to sniffing the ground (6) -->
+            <svg class="c-cane" x="68" y="321" width="77" height="44" viewBox="0 0 77 44"><image href="assets/img/casetta/cane-pose.png" width="77" height="336"/></svg>
             <g class="c-zampe"><image href="assets/img/casetta/cane-zampe.png" x="86" y="338" width="43" height="27"/></g>
-            <!-- The man: 7 walking poses one under the other (every 82 px); main.js shows one at a time -->
-            <svg class="c-omino" x="126" y="286" width="54" height="78" viewBox="0 0 54 78"><image href="assets/img/casetta/omino-passi.png" width="54" height="574"/></svg>
+            <!-- The man: 13 poses one under the other (every 82 px): 0-6 walking, 7-12 looking up.
+                 main.js shows one at a time. -->
+            <svg class="c-omino" x="126" y="286" width="54" height="78" viewBox="0 0 54 78"><image href="assets/img/casetta/omino-passi.png?v=2" width="54" height="1066"/></svg>
           </g>
         </g>
       </svg>
@@ -203,6 +231,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=8"></script>
+  <script src="assets/js/main.js?v=9"></script>
 </body>
 </html>

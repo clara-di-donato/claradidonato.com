@@ -71,12 +71,13 @@ The very first message sent from the live site triggers an **activation email to
   showing the old one.
 - **Opening drawing (home)**: the house sketch is cut into layers in `assets/img/casetta/` (scene, smoke, door,
   man, dog) by `_strumenti/casetta-livelli.py`, kept outside the site folder. `main.js` makes the man and the dog walk
-  out once (speed and number of steps are at the top of its "house sketch" block); `style.css` sways the smoke.
+  out once and flies the birds (timings, speed and the birds' shapes are at the top of its "house sketch" block);
+  `style.css` sways the smoke and the tree crown.
   At rest the layers give back exactly `casetta.png`, which is still the tab icon.
 - **Header & footer** are repeated in the five pages — change all five.
 - **Colours, spacing, fonts**: variables at the top of `assets/css/style.css`.
-- **After changing `style.css` or `main.js`**: raise the number in `style.css?v=8` / `main.js?v=8` in every page
-  (e.g. to `?v=9`), otherwise browsers may keep using the old file together with the new pages.
+- **After changing `style.css` or `main.js`**: raise the number in `style.css?v=9` / `main.js?v=9` in every page
+  (e.g. to `?v=10`), otherwise browsers may keep using the old file together with the new pages.
 - **Drawings from PDFs** (like the plan of Casa S.) are vector SVGs, not pictures, so lines stay sharp at
   any size. They are made with `_strumenti/pianta-svg.py` (kept outside the site folder), which also removes
   the title block and private labels from the file itself, not just from view.
